@@ -1,0 +1,89 @@
+name: Build Android app (Play Store)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Configure Bubblewrap
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          {"jdkPath":"$JAVA_HOME","androidSdkPath":"$ANDROID_HOME"}
+          EOF
+
+      - name: Generate signing key (first run only)
+        run: |
+          if [ ! -f android.keystore ]; then
+            KS_PASS=$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24)
+            keytool -genkeypair -v \
+              -keystore android.keystore \
+              -alias elimuvisual \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" \
+              -dname "CN=Elimu Visual, OU=Elimu, O=Elimu Visual, L=Dar es Salaam, ST=Dar es Salaam, C=TZ"
+            echo "$KS_PASS" > keystore-password.txt
+            echo "GENERATED_NEW_KEY=true" >> "$GITHUB_ENV"
+          else
+            echo "GENERATED_NEW_KEY=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Generate Android project from manifest
+        run: bubblewrap update --skipVersionUpgrade --directory . --manifest ./twa-manifest.json
+
+      - name: Build and sign app bundle + APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD_FILE: keystore-password.txt
+        run: |
+          PASS=$(cat keystore-password.txt)
+          export BUBBLEWRAP_KEYSTORE_PASSWORD="$PASS"
+          export BUBBLEWRAP_KEY_PASSWORD="$PASS"
+          bubblewrap build --manifest ./twa-manifest.json --directory .
+
+      - name: Get signing key fingerprint (for Digital Asset Links)
+        run: |
+          PASS=$(cat keystore-password.txt)
+          keytool -list -v -keystore android.keystore -alias elimuvisual -storepass "$PASS" > keystore-fingerprint.txt
+          cat keystore-fingerprint.txt
+
+      - name: Upload signing key (download and store this safely!)
+        if: env.GENERATED_NEW_KEY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAVE-THIS-SIGNING-KEY
+          path: |
+            android.keystore
+            keystore-password.txt
+          retention-days: 90
+
+      - name: Upload fingerprint
+        uses: actions/upload-artifact@v4
+        with:
+          name: keystore-fingerprint
+          path: keystore-fingerprint.txt
+
+      - name: Upload app bundle / APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: elimu-visual-android
+          path: |
+            app-release-bundle.aab
+            app-release-signed.apk
+          if-no-files-found: warn
