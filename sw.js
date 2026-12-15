@@ -1,5 +1,5 @@
-const CACHE = 'elimu-v4';
-const SHELL = ['./', './index.html', './app.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'elimu-v5';
+const SHELL = ['./', './index.html', './config.js', './account.js', './app.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));

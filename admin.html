@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<title>Elimu Visual – Admin</title>
+<style>
+@font-face{font-family:Lexend;font-weight:400;src:url(fonts/lexend-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Lexend;font-weight:600;src:url(fonts/lexend-latin-600-normal.woff2) format('woff2')}
+:root{--teal:#0f6a70;--tealsoft:#e2f0ef;--sun:#e8a900;--ink:#1b1f23;--mute:#5f6670;--line:#e3ded2;--bg:#fbfaf6;--card:#fff;--coral:#c8442c}
+*{box-sizing:border-box}
+body{margin:0;font-family:Lexend,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--teal);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b span{color:var(--sun)}
+main{max-width:1000px;margin:0 auto;padding:20px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+button,input,select,textarea{font:inherit}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 16px;min-height:40px;font-weight:600;cursor:pointer}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--coral)}
+.btn.sun{background:var(--sun);color:var(--ink)}
+nav .btn[aria-pressed=true]{background:var(--ink)}
+nav .btn{background:#fff;color:var(--ink);border:1px solid var(--line)}
+nav .btn[aria-pressed=true]{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat b{display:block;font-size:1.8rem;color:var(--teal)}
+.mute{color:var(--mute)}.small{font-size:.85rem}.err{color:var(--coral);font-weight:600}.ok{color:var(--teal);font-weight:600}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--mute)}
+input,select,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:38px;width:100%}
+textarea{min-height:60px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.item{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:10px}
+h2{margin:0 0 10px;font-size:1.15rem}
+.chk{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:.95rem}.chk input{width:auto;min-height:0}
+</style>
+</head>
+<body>
+<header><b>Elimu <span>Visual</span> · Admin</b><span id="who" class="small"></span></header>
+<main id="main"><p class="mute">Loading…</p></main>
+<script src="config.js"></script>
+<script src="account.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

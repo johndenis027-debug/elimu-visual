@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Elimu">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 @font-face{font-family:Lexend;font-style:normal;font-weight:300;font-display:swap;src:url(fonts/lexend-latin-300-normal.woff2) format('woff2')}
@@ -172,6 +172,18 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .key.f{background:var(--sunsoft);border-color:var(--sun)}
 .calc .q p{margin:4px 0}
 .foot{color:var(--mute);font-size:13px;padding-top:0}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.acct{background:var(--sun);color:var(--ink);border:0;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:600}
+.tag.lock{background:var(--ink);color:#fff}
+.acc{max-width:720px}.acc .ask{max-width:520px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0 6px}
+.plan{display:grid;gap:4px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;color:var(--ink)}
+.plan[aria-pressed=true]{border-color:var(--teal);background:var(--tealsoft)}
+.plan span{color:var(--teal);font-weight:600}
+.paybox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px}
+.paybox .big2{font-size:1.3em;letter-spacing:.04em}
+.payf{display:grid;gap:10px;max-width:420px}
+.payf input,.ask input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
 </style>
 </head>
 <body>
@@ -186,7 +198,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
  <div class="wrap">
   <div class="brand">
    <div><b>Elimu <span>Visual</span></b><small data-t="tagline">Tanzania curriculum, Standard 1 to Form 6</small></div>
-   <div class="lang" role="group" aria-label="Language"><button data-act="lang" data-v="en">English</button><button data-act="lang" data-v="sw">Kiswahili</button></div>
+   <div class="hr"><button class="acct" data-act="view" data-v="account" id="acctBtn" hidden></button><div class="lang" role="group" aria-label="Language"><button data-act="lang" data-v="en">English</button><button data-act="lang" data-v="sw">Kiswahili</button></div></div>
   </div>
   <nav class="tabs">
    <button data-act="view" data-v="learn" data-t="learn">Learn</button>
@@ -197,6 +209,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 </header>
 <main id="app"></main>
 <p class="band foot wrap"><span data-t="foot"></span> <a href="privacy.html" data-t="privacy"></a></p>
+<script src="config.js"></script>
+<script src="account.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
