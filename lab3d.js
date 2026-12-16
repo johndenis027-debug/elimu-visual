@@ -143,6 +143,66 @@ S.pend=({scene,T})=>{
    grp.rotation.z=st.th},
   cap:()=>`${T.period} T = 2π√(L/g) ≈ ${(TAU*Math.sqrt(st.L/9.8)).toFixed(2)} s · ${T.swings}: ${st.n}`}};
 
+S.refract=({scene,T})=>{
+ floor(scene,-1.5,12);const st={i:40,r:0,n:1.5};
+ const glass=new THREE.Mesh(new THREE.BoxGeometry(5,2,2.4),mat(0x9fd4e8,{transparent:true,opacity:.35,roughness:.1}));glass.position.set(0,-.5,0);scene.add(glass);
+ const nrm=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,5,6),mat(0x888888));scene.add(nrm);nrm.position.y=.5;
+ const rayM=mat(0xff3b30,{emissive:0xff3b30,emissiveIntensity:.8});
+ const seg=()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,8),rayM);scene.add(m);return m};
+ const r1=seg(),r2=seg(),r3=seg();
+ const put=(m,a,b)=>{const d=b.clone().sub(a),L=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())};
+ const l1=label(T.incAng,.3),l2=label(T.refAng,.3);scene.add(l1,l2);
+ const set=()=>{const i=st.i*Math.PI/180,sr=Math.sin(i)/st.n,r=Math.asin(sr);st.r=r*180/Math.PI;
+  const top=new THREE.Vector3(0,.5,0),from=new THREE.Vector3(-Math.sin(i)*3.2,.5+Math.cos(i)*3.2,0);
+  const bot=new THREE.Vector3(Math.tan(r)*2,-1.5,0);const out=bot.clone().add(new THREE.Vector3(Math.sin(i)*3,-Math.cos(i)*3,0));
+  put(r1,from,top);put(r2,top,bot);put(r3,bot,out);l1.position.set(-1.7,1.9,0);l2.position.set(1.6,-.2,0)};set();
+ return{cam:{pos:[0,1.2,8.5],target:[0,0,0]},
+  controls:[{id:'i',label:T.incAng,min:5,max:80,val:40,step:1,unit:'°'},{id:'n',label:T.glassN,min:1.2,max:2,val:1.5,step:.05}],
+  update(dt,p){if(p.i!==st.i||p.n!==st.n){st.i=p.i;st.n=p.n;set()}},
+  cap:()=>`${T.refCap} n = sin i / sin r = ${st.n} · i = ${st.i}° → r = ${st.r.toFixed(1)}°`}};
+
+S.wave=({scene,T})=>{
+ const st={A:.8,f:1,t:0},N=120,X=8;floor(scene,-2.2,12);
+ const balls=[];const bg=new THREE.SphereGeometry(.09,10,8);
+ for(let i=0;i<N;i++){const b=new THREE.Mesh(bg,mat(i%10===0?0xe0623a:0x2b6cb0));scene.add(b);balls.push(b)}
+ const mark=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),mat(0xe0623a));scene.add(mark);
+ const lb=label(T.waveLen,.35);lb.position.set(0,2,0);scene.add(lb);
+ const ax=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,X,6),mat(0x999999));ax.rotation.z=Math.PI/2;scene.add(ax);
+ return{cam:{pos:[0,1.2,9.5],target:[0,0,0]},
+  controls:[{id:'A',label:T.waveAmp,min:.2,max:1.4,val:.8,step:.1},{id:'f',label:T.freq,min:.4,max:2.5,val:1,step:.1,unit:' Hz'}],
+  update(dt,p){st.A=p.A;st.f=p.f;st.t+=dt;const k=TAU/3,w=TAU*st.f;
+   balls.forEach((b,i)=>{const x=(i/(N-1)-.5)*X;b.position.set(x,st.A*Math.sin(k*x-w*st.t),0)});
+   mark.position.set(0,st.A*Math.sin(-w*st.t),0)},
+  cap:()=>`${T.waveCap} v = f × λ = ${st.f.toFixed(1)} × 3 = ${(st.f*3).toFixed(1)} m/s`}};
+
+S.acid=({scene,T})=>{
+ floor(scene,-1.7,10);const st={c:.5,n:0};
+ const beaker=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,2.8,32,1,true),mat(0xcfe6f5,{transparent:true,opacity:.25,side:THREE.DoubleSide}));beaker.position.y=-.3;scene.add(beaker);
+ const liqM=mat(0xf2e46b,{transparent:true,opacity:.4});const liq=new THREE.Mesh(new THREE.CylinderGeometry(1.06,1.06,2,32),liqM);liq.position.y=-.7;scene.add(liq);
+ const zn=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.4),mat(0x9aa3ab,{metalness:.6,roughness:.3}));zn.position.set(0,-1.3,0);scene.add(zn);
+ const lb=label(T.hydrogen,.3);lb.position.set(0,1.5,0);scene.add(lb);
+ const lz=label(T.zinc,.28);lz.position.set(1.7,-1.3,0);scene.add(lz);
+ const bubs=[],bg=new THREE.SphereGeometry(.07,10,8),bm=mat(0xffffff,{transparent:true,opacity:.85,emissive:0xaad4ff,emissiveIntensity:.3});let acc=0;
+ return{cam:{pos:[0,.8,7],target:[0,-.2,0]},
+  controls:[{id:'c',label:T.conc,min:0,max:1,val:.5,step:.05}],
+  update(dt,p){st.c=p.c;liqM.color.setHSL(.15-p.c*.1,.8,.7);acc+=dt*p.c*p.c*30;
+   while(acc>1&&bubs.length<80){acc-=1;const b=new THREE.Mesh(bg,bm);b.position.set((Math.random()-.5)*.6,-1.25,(Math.random()-.5)*.3);b.userData.s=.8+Math.random()*.6;scene.add(b);bubs.push(b)}
+   for(let i=bubs.length-1;i>=0;i--){const b=bubs[i];b.position.y+=dt*b.userData.s;b.position.x+=Math.sin(b.position.y*9+i)*dt*.05;if(b.position.y>.3){scene.remove(b);bubs.splice(i,1);st.n++}}},
+  cap:()=>`${T.acidCap} ${T.bubbles}: ${st.n}`}};
+
+S.solids=({scene,T})=>{
+ const st={r:1,h:2,shape:0};floor(scene,-1.8,10);
+ const g=new THREE.Group();scene.add(g);const m=mat(0x2b9aa8,{transparent:true,opacity:.85});
+ const cyl=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,40),m),cone=new THREE.Mesh(new THREE.ConeGeometry(1,1,40),mat(0xe0923a,{transparent:true,opacity:.85})),sph=new THREE.Mesh(new THREE.SphereGeometry(1,40,28),mat(0x7a5ac8,{transparent:true,opacity:.85}));
+ g.add(cyl,cone,sph);const names=[T.cylinder,T.cone,T.sphere];
+ cyl.position.x=-3;cone.position.x=0;sph.position.x=3;let sw=0;
+ return{cam:{pos:[0,2,10],target:[0,0,0]},
+  controls:[{id:'r',label:T.radius,min:.5,max:1.3,val:1,step:.1},{id:'h',label:T.height,min:.6,max:2.4,val:2,step:.1}],
+  update(dt,p){st.r=p.r;st.h=p.h;cyl.rotation.y+=dt*.5;cone.rotation.y+=dt*.5;sph.rotation.y+=dt*.5;
+   cyl.scale.set(p.r,p.h,p.r);cyl.position.y=-1.8+p.h/2;cone.scale.set(p.r,p.h,p.r);cone.position.y=-1.8+p.h/2;sph.scale.setScalar(p.r);sph.position.y=-1.8+p.r;
+   g.position.x=0},
+  cap:()=>{const r=st.r,h=st.h,P=Math.PI;return `${T.cylinder} πr²h = ${(P*r*r*h).toFixed(2)} · ${T.cone} ⅓πr²h = ${(P*r*r*h/3).toFixed(2)} · ${T.sphere} 4⁄3πr³ = ${(4/3*P*r*r*r).toFixed(2)}`}}};
+
 /* ---------- player ---------- */
 let cur=null;
 export function dispose(){if(!cur)return;cancelAnimationFrame(cur.raf);cur.ro&&cur.ro.disconnect();cur.io&&cur.io.disconnect();document.removeEventListener('visibilitychange',cur.vis);cur.renderer.dispose();cur.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map&&m.map.dispose();m.dispose()})}});cur=null}
