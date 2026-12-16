@@ -1,5 +1,5 @@
-const CACHE = 'elimu-v4';
-const SHELL = ['./', './index.html', './app.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'elimu-v6';
+const SHELL = ['./', './index.html', './app.js', './lab3d.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
 
-  if (url.pathname.includes('/content/')) {
+  if (url.pathname.includes('/content/') || url.pathname.includes('/vendor/')) {
     // content lessons: cache-first so a topic works offline once opened, refresh in background
     e.respondWith(
       caches.open(CACHE).then(async c => {
