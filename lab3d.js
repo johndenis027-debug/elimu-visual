@@ -203,6 +203,35 @@ S.solids=({scene,T})=>{
    g.position.x=0},
   cap:()=>{const r=st.r,h=st.h,P=Math.PI;return `${T.cylinder} πr²h = ${(P*r*r*h).toFixed(2)} · ${T.cone} ⅓πr²h = ${(P*r*r*h/3).toFixed(2)} · ${T.sphere} 4⁄3πr³ = ${(4/3*P*r*r*r).toFixed(2)}`}}};
 
+S.induct=({scene,T})=>{
+ floor(scene,-1.8,12);const st={emf:0,x:0,v:0};
+ const coil=new THREE.Group();for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.9,.05,8,36),mat(0xb87333,{metalness:.6,roughness:.35}));r.rotation.y=Math.PI/2;r.position.x=-.6+i*.2;coil.add(r)}scene.add(coil);
+ const mg=new THREE.Group();const n=new THREE.Mesh(new THREE.BoxGeometry(.8,.4,.4),mat(0xd62d20)),sp=new THREE.Mesh(new THREE.BoxGeometry(.8,.4,.4),mat(0x2b6cb0));n.position.x=.4;sp.position.x=-.4;mg.add(n,sp);scene.add(mg);
+ const ln=label('N',.3),ls=label('S',.3);ln.position.set(.4,.5,0);ls.position.set(-.4,.5,0);mg.add(ln,ls);
+ const gal=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.15,28),mat(0xeeeeee));gal.rotation.x=Math.PI/2;gal.position.set(0,-1.2,0);scene.add(gal);
+ const nd=new THREE.Mesh(new THREE.BoxGeometry(.04,.45,.04),mat(0xd62d20));nd.geometry.translate(0,.2,0);nd.position.set(0,-1.2,.1);scene.add(nd);
+ const gl=label(T.galv,.28);gl.position.set(0,-.55,0);scene.add(gl);
+ let t=0;
+ return{cam:{pos:[0,1.2,9],target:[0,-.3,0]},
+  controls:[{id:'sp',label:T.magSpeed,min:.5,max:3,val:1.5,step:.1}],
+  update(dt,p){t+=dt*p.sp*.6;const x=Math.sin(t)*3;const vx=Math.cos(t)*3*p.sp*.6;mg.position.x=x;
+   const g=Math.exp(-x*x/1.2);st.emf=-vx*(-2*x/1.2)*g*.35*-1;nd.rotation.z=-clamp(st.emf*.5,-1.2,1.2)},
+  cap:()=>`${T.inductCap} ${T.emf}: ${st.emf.toFixed(2)} V`}};
+
+S.charges=({scene,T})=>{
+ floor(scene,-1.8,12);const st={q:1,d:3};
+ const A=new THREE.Mesh(new THREE.SphereGeometry(.4,24,18),mat(0xd62d20)),B=new THREE.Mesh(new THREE.SphereGeometry(.4,24,18),mat(0x2b6cb0));scene.add(A,B);
+ const la=label('+',.45),lb=label('−',.45);la.position.y=.8;lb.position.y=.8;A.add(la);B.add(lb);
+ const arA=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),1,0xe0923a,.3,.2),arB=new THREE.ArrowHelper(new THREE.Vector3(-1,0,0),new THREE.Vector3(),1,0xe0923a,.3,.2);scene.add(arA,arB);
+ const dots=[];for(let i=0;i<40;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mat(0xffd54a,{emissive:0xffd54a,emissiveIntensity:.5}));scene.add(d);dots.push(d)}
+ return{cam:{pos:[0,1.5,9],target:[0,-.2,0]},
+  controls:[{id:'d',label:T.distance2,min:1.5,max:5,val:3,step:.1,unit:' m'},{id:'same',label:T.sameCh,toggle:1,val:0}],
+  update(dt,p){st.d=p.d;st.same=p.same;B.material.color.set(p.same?0xd62d20:0x2b6cb0);lb.material.map.dispose&&0;
+   A.position.set(-p.d/2,0,0);B.position.set(p.d/2,0,0);const F=9e9*1e-12/(p.d*p.d)*1e3;st.F=F;const L=Math.min(2,.3+F*.9),dir=p.same?-1:1;
+   arA.position.set(-p.d/2,.9,0);arA.setDirection(new THREE.Vector3(dir,0,0));arA.setLength(L,.3,.2);arB.position.set(p.d/2,.9,0);arB.setDirection(new THREE.Vector3(-dir,0,0));arB.setLength(L,.3,.2);
+   dots.forEach((d,i)=>{const u=((performance.now()/2500+i/40)%1);const a=i/40*TAU;const r=.6+u*2;const ox=-p.d/2;d.position.set(ox+Math.cos(a)*r,Math.sin(a)*r*.8,0);d.visible=r<2.4})},
+  cap:()=>`${T.coul} F ∝ 1/r² → r = ${st.d.toFixed(1)} m, F = ${(st.F||0).toFixed(2)} (${T.units})`}};
+
 /* ---------- player ---------- */
 let cur=null;
 export function dispose(){if(!cur)return;cancelAnimationFrame(cur.raf);cur.ro&&cur.ro.disconnect();cur.io&&cur.io.disconnect();document.removeEventListener('visibilitychange',cur.vis);cur.renderer.dispose();cur.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map&&m.map.dispose();m.dispose()})}});cur=null}
