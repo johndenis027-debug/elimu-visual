@@ -1,4 +1,4 @@
-const CACHE = 'elimu-v11';
+const CACHE = 'elimu-v12';
 const SHELL = ['./', './index.html', './app.js', './lab3d.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
